@@ -1,9 +1,10 @@
 #!/bin/bash
 # Put the staged patch files into the Music Assistant Developer App and restart it, in seconds.
 #
-# The Developer App installs the server and aioslimproto from git every time its container starts,
-# which takes about 2 minutes and would also overwrite the files copied in here. So the first run
-# patches the container's /app/entrypoint.sh to skip that install while /data/skip_install exists.
+# The Developer App installs the server from git every time its container starts (aioslimproto is
+# the PyPI release the server requires), which takes about 2 minutes and would also overwrite the
+# files copied in here. So the first run patches the container's /app/entrypoint.sh to skip that
+# install while /data/skip_install exists.
 # That makes this a "docker restart" loop that keeps the copied files:
 #
 #   ./reinject-dev.sh          copy the staged files in and restart (the install is skipped)
@@ -20,12 +21,9 @@ set -e
 
 CONTAINER=app_d5369777_music_assistant_dev
 FLAG=/data/skip_install
-ASP_SRC=/config/ma-squeezelite-browse/aioslimproto
 SQZ_SRC=/config/ma-squeezelite-browse/server
 SQZ_DEST=/app/venv/lib/python3.14/site-packages/music_assistant/providers/squeezelite
-ASP_DEST=/app/venv/lib/python3.14/site-packages/aioslimproto
 TRANSLATIONS_DEST=/app/venv/lib/python3.14/site-packages/music_assistant/translations
-ASP_FILES="cli.py client.py models.py server.py"
 SQZ_FILES="provider.py browselibrary.py browseuser.py applets.py alarmclock.py alarmring.py devicestatus.py player.py constants.py strings.json haextras.py"
 
 docker inspect $CONTAINER > /dev/null 2>&1 \
@@ -50,9 +48,6 @@ if [ "$1" = "-reset" ]; then
 fi
 [ -z "$1" ] || { echo "Unknown option: $1 (use -reset to go back to the committed version)"; exit 1; }
 
-for f in $ASP_FILES; do
-    [ -f "$ASP_SRC/$f" ] || { echo "FAILED: $ASP_SRC/$f is not staged"; exit 1; }
-done
 for f in $SQZ_FILES; do
     [ -f "$SQZ_SRC/$f" ] || { echo "FAILED: $SQZ_SRC/$f is not staged"; exit 1; }
 done
@@ -83,7 +78,6 @@ fi
 docker exec $CONTAINER touch $FLAG
 
 echo "=== Copying the patch files ==="
-for f in $ASP_FILES; do docker cp "$ASP_SRC/$f" $CONTAINER:$ASP_DEST/$f; done
 for f in $SQZ_FILES; do docker cp "$SQZ_SRC/$f" $CONTAINER:$SQZ_DEST/$f; done
 # the settings labels are read from Music Assistant's own translations, which the provider's strings.json feeds
 if [ -f "$SQZ_SRC/en.json" ]; then

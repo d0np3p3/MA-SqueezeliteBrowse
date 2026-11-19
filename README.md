@@ -32,7 +32,7 @@ Music Assistant has a Developer App that builds the server from any branch or fo
    ![The Dev app options](docs/dev-app-options.png)
 
    Type only the value: the field's own label already says "Server repository".
-4. Start the Dev app and open its **Log**. The first start takes a couple of minutes while it installs the server and the patched `aioslimproto` from the forks; after that you see Music Assistant start normally.
+4. Start the Dev app and open its **Log**. The first start takes a couple of minutes while it installs the server from the fork; after that you see Music Assistant start normally.
 5. Set it up like a new Music Assistant (providers, library, players): the Dev app has its own settings and library, separate from the regular app. Your Squeezebox clients find the server on their own; restart a client if its home menu does not show the new entries.
 
 To get newer changes, restart the Dev app: it installs the latest commit of the branch each time it starts. To go back to your regular setup, stop the Dev app and start the regular app again; the regular app's settings and library are untouched.
@@ -41,12 +41,11 @@ The Dev app is a developer tool and is not supported for everyday use (see its o
 
 ## Where the actual code lives
 
-The patched source itself isn't in this repo - it lives in two forks: `aioslimproto` on a `ma-squeezelite-browse` branch based on upstream `main`, and `server` on a `dev-squeezelite-browse` branch based on upstream `dev`:
+The patched source itself isn't in this repo - it lives in a fork of the server, on a `dev-squeezelite-browse` branch based on upstream `dev`. It uses the released `aioslimproto` from PyPI (3.6.7 or later); the earlier `aioslimproto` fork is no longer needed, as its changes are upstream or handled in the provider:
 
-- [lawrence-jeff/aioslimproto](https://github.com/lawrence-jeff/aioslimproto/tree/ma-squeezelite-browse) - the `aioslimproto` package (`cli.py`, `client.py`, `models.py`, `server.py`).
 - [lawrence-jeff/server](https://github.com/lawrence-jeff/server/tree/dev-squeezelite-browse) - `music_assistant/providers/squeezelite/` (`provider.py`, `browselibrary.py`, `player.py`, `strings.json`, `haextras.py` for the experimental HA Extras, and the `static/` menu icons), with its unit tests in `tests/providers/squeezelite/` and the setting text in `music_assistant/translations/en.json`. The branch is built on Music Assistant's `dev`, which is ahead of the latest release.
 
-The Developer App installs both forks for you (the server branch names the `aioslimproto` branch it needs), so there is nothing to clone or set up by hand. This repo holds this README, the end-to-end tests (`e2e/`), the menu walkthrough screenshots and the development scripts described below.
+The Developer App installs the fork for you, with the `aioslimproto` release it requires, so there is nothing to clone or set up by hand. This repo holds this README, the end-to-end tests (`e2e/`), the menu walkthrough screenshots and the development scripts described below.
 
 ## International characters (Chinese, Japanese, Korean)
 
@@ -102,9 +101,9 @@ These are for developing and for older setups. Normal testing uses the Developer
 
 ### reinject-dev.sh: inject into the Developer App
 
-`reinject-dev.sh` copies edited files into the running Dev app and restarts it in seconds, without committing and without the 2 minute reinstall from git. The Dev app installs the server and `aioslimproto` from git every time its container starts, so the first run patches the container's `/app/entrypoint.sh` to skip that install while `/data/skip_install` exists. `./reinject-dev.sh -reset` removes the flag and restarts, which installs the committed branch again. Anything that recreates the container (changing the app options, stopping and starting the app through Supervisor) also returns to the committed version and removes the patch; the next run applies it again.
+`reinject-dev.sh` copies edited files into the running Dev app and restarts it in seconds, without committing and without the 2 minute reinstall from git. The Dev app installs the server from git (and `aioslimproto` from PyPI) every time its container starts, so the first run patches the container's `/app/entrypoint.sh` to skip that install while `/data/skip_install` exists. `./reinject-dev.sh -reset` removes the flag and restarts, which installs the committed branch again. Anything that recreates the container (changing the app options, stopping and starting the app through Supervisor) also returns to the committed version and removes the patch; the next run applies it again.
 
-Run it on the Home Assistant host (SSH with Docker access) after staging the files in `/config/ma-squeezelite-browse/server` (`provider.py`, `browselibrary.py`, `player.py`, `strings.json`, `haextras.py` and `static/`) and `/config/ma-squeezelite-browse/aioslimproto` (`cli.py`, `client.py`, `models.py`, `server.py`, taken from the fork's `ma-squeezelite-browse` branch):
+Run it on the Home Assistant host (SSH with Docker access) after staging the files in `/config/ma-squeezelite-browse/server` (`provider.py`, `browselibrary.py`, `player.py`, `strings.json`, `haextras.py` and `static/`):
 
 ```
 sudo sh -c 'cd /root && ./reinject-dev.sh'
@@ -112,7 +111,7 @@ sudo sh -c 'cd /root && ./reinject-dev.sh'
 
 ### reinject.sh: inject into the stock Music Assistant app
 
-`reinject.sh` was the first way to try this: it patches the files of a running regular Music Assistant container. The server branch now follows Music Assistant's `dev`, so on a stock release this may no longer match; the branch `dev-squeezelite-browse-pre-rebase` of the server fork is the last state built for 2.10.x. The rest of this section is how it works.
+`reinject.sh` was the first way to try this: it patches the files of a running regular Music Assistant container. The server branch now follows Music Assistant's `dev`, and since the November 2026 rebaseline its provider needs core changes no release has yet (players with protocols, Sendspin groups), so it does not work on a stock release; the branch `dev-squeezelite-browse-pre-rebase` of the server fork is the last state built for 2.10.x. The rest of this section is how it works.
 
 #### How reinject.sh works
 
