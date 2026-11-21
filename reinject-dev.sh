@@ -3,7 +3,7 @@
 #
 # The Developer App installs the server from git every time its container starts (aioslimproto is
 # the PyPI release the server requires), which takes about 2 minutes and would also overwrite the
-# files copied in here. So the first run patches the container's /app/entrypoint.sh to skip that
+# files copied in here. So the first run patches the container's entrypoint script to skip that
 # install while /data/skip_install exists.
 # That makes this a "docker restart" loop that keeps the copied files:
 #
@@ -54,9 +54,12 @@ done
 [ -d "$SQZ_SRC/static" ] || { echo "FAILED: $SQZ_SRC/static is not staged"; exit 1; }
 
 echo "=== Making the container skip the git install while $FLAG exists ==="
-if ! docker exec $CONTAINER grep -q skip_install /app/entrypoint.sh; then
+# the install lives in the image's own script, which /app/entrypoint.sh hands over to
+ENTRYPOINT=/app/dev-image/entrypoint.sh
+docker exec $CONTAINER sh -c "[ -f $ENTRYPOINT ]" || ENTRYPOINT=/app/entrypoint.sh
+if ! docker exec $CONTAINER grep -q skip_install $ENTRYPOINT; then
     tmp=$(mktemp)
-    docker exec $CONTAINER cat /app/entrypoint.sh > "$tmp"
+    docker exec $CONTAINER cat $ENTRYPOINT > "$tmp"
     # the install is the first branch of the "if [ "$build_from_source" = true ]" under Step 1
     [ "$(grep -c '^if \[ "\$build_from_source" = true \]; then$' "$tmp")" = 1 ] \
         || { echo "FAILED: entrypoint.sh has changed, patch it by hand"; rm -f "$tmp"; exit 1; }
@@ -68,8 +71,8 @@ if ! docker exec $CONTAINER grep -q skip_install /app/entrypoint.sh; then
             next
         }
         { print }' "$tmp" > "$tmp.new" && mv "$tmp.new" "$tmp"
-    docker cp "$tmp" $CONTAINER:/app/entrypoint.sh
-    docker exec $CONTAINER chmod +x /app/entrypoint.sh
+    docker cp "$tmp" $CONTAINER:$ENTRYPOINT
+    docker exec $CONTAINER chmod +x $ENTRYPOINT
     rm -f "$tmp"
     echo "entrypoint patched"
 else
