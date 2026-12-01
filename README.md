@@ -11,7 +11,10 @@ Browsing isn't the only thing it changes. It also fixes a number of existing iss
 - Shuffle/repeat button sync with Music Assistant
 - Queue display and track management (add/remove/reorder) sync with the server
 - Power on/off from the device, including resume on power on and powering on at connect
-- Presets under My Music
+- Presets in a Presets entry at the end of My Music: six on a Squeezebox Radio or Boom, each on its own button even when one before it is not set, and saved by holding a preset button, as with LMS
+- The Play button on a track plays it now, as with LMS (a tap still adds it to the queue)
+- Alarms: Back on the alarm popup keeps the music playing, and each alarm has a sound (the first preset, the device's own tone, or one of Sounds & Effects)
+- Sounds & Effects under My Apps: the nature sounds, musical loops, effects and alarm tones of Lyrion's Sounds plugin, fetched from the Lyrion community's server when first played
 
 It also includes experimental changes to integrate media and non media related Home Assistant items (scenes, sensors, switches). These also register screensavers on the devices showing camera(s) and dashboard(s). See Experimental Proof Of Concept below.
 
