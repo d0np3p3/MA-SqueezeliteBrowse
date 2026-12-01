@@ -11,7 +11,10 @@ Browsing isn't the only thing it changes. It also fixes a number of existing iss
 - Shuffle/repeat button sync with Music Assistant
 - Queue display and track management (add/remove/reorder) sync with the server
 - Power on/off from the device, including resume on power on and powering on at connect
-- Presets under My Music
+- Presets in a Presets entry at the end of My Music: six on a Squeezebox Radio or Boom, each on its own button even when one before it is not set, and saved by holding a preset button, as with LMS
+- The Play button on a track plays it now, as with LMS (a tap still adds it to the queue)
+- Alarms: Back on the alarm popup keeps the music playing, and each alarm has a sound (the first preset, the device's own tone, or one of Sounds & Effects)
+- Sounds & Effects under My Apps: the nature sounds, musical loops, effects and alarm tones of Lyrion's Sounds plugin, fetched from the Lyrion community's server when first played
 
 It also includes experimental changes to integrate media and non media related Home Assistant items (scenes, sensors, switches). These also register screensavers on the devices showing camera(s) and dashboard(s). See Experimental Proof Of Concept below.
 
@@ -59,6 +62,18 @@ On a piCorePlayer the fonts are kept in the user fonts folder and the settings a
 ## Device status in the player's status
 
 The **Device status for Music Assistant** applet (`applets/MaDeviceStatus/`; `applets/build_madevicestatus.py` builds the zip the provider serves) reports the numbers the Radio's own Diagnostics screen shows: memory in use, uptime, the wireless signal and, on a Squeezebox Radio, the battery. Install it from Settings > Advanced > Applet Installer and restart the device; it has no menu and sends one small request a minute. The provider keeps the latest report of each player and adds it to the player's `status` as `ma_memory_used` (percent), `ma_uptime` (seconds), `ma_battery_level` (percent), `ma_charger_state` and `ma_battery_temperature` (°C) and `ma_wifi_signal` (percent). Each report is also noted in the server log at debug level. A player that has not reported for five minutes has none of them. A piCorePlayer reports memory and uptime only.
+
+## Updating the firmware of a Squeezebox Radio, Touch or Controller
+
+Music Assistant does not offer firmware updates to the devices. To install or update Ralph Irving's community firmware, use Lyrion Music Server for the update, then go back to Music Assistant:
+
+1. Stop Music Assistant (both use ports 3483 and 9000) and start Lyrion Music Server 8.5.1 or later.
+2. In Lyrion's web interface (`http://<host>:9000`), Settings > Manage plugins, install **Community Firmware for Touch/Radio/Controller**, restart Lyrion, and tick the firmware in the plugin's settings (stable, or beta for the newest builds).
+3. Reset the device to factory settings first (Settings > Advanced > Restore Factory Settings): it removes patches that can keep the new firmware from starting. It also removes installed applets, so install Font Replacer and Device status again from the Applet Installer afterwards.
+4. Keep a Radio on mains power, preferably on Ethernet (Settings > Advanced > Networking), restart it and accept the update, or look in Settings > Advanced > Software Update. Do not switch it off while it updates.
+5. Check the time zone (Settings > Advanced > Timezone), stop Lyrion and start Music Assistant again.
+
+The step-by-step guide on the Lyrion forum describes this in detail: [How (and why) to install the community firmware, step by step](https://forums.lyrion.org/forum/user-forums/3rd-party-software/1699666-how-and-why-to-install-the-community-firmware-step-by-step). The changes of each build are in the changelogs of the [stable](https://ralph_irving.gitlab.io/lms-community-firmware/changelog.html) and [beta](https://ralph_irving.gitlab.io/lms-community-firmware-beta/changelog.html) firmware; the sources are [ralph-irving/squeezeos](https://github.com/ralph-irving/squeezeos/tree/public/9.0) and [ralph-irving/squeezeos-squeezeplay](https://github.com/ralph-irving/squeezeos-squeezeplay), and the plugin is [ralph-irving/plugin-CommunityFirmware](https://github.com/ralph-irving/plugin-CommunityFirmware).
 
 ## Experimental Proof Of Concept
 
