@@ -22,3 +22,21 @@ Ideas for later. The code that is done is in the pull requests of the server for
 
 - **Server version.** aioslimproto reports `7.999.999` (discovery `VERS`, `serverstatus`), so the firmware's alarm popup leaves out Dismiss (it needs a server newer than 9.1.0). Back already keeps the music playing. Needs a change in aioslimproto; check other clients first.
 - **Time zone of the device for alarms.** The firmware sends `playerpref timezone <Olson name>`; alarms are computed in the time zone of the Home Assistant host.
+
+## Boom and the other Squeezebox players without SqueezePlay
+
+- **Display on by default.** The server draws the whole display of a Boom (and a Squeezebox 2/3, Classic, Transporter). The player setting Display is off by default, so Music Assistant sends nothing and a Boom stays on "Connecting to…". Turn it on by default for the players that report a display.
+- **Menus.** Lyrion draws these players' menus on the server (`Slim::Buttons`); Music Assistant has none, so a Boom is played from the Music Assistant app, Home Assistant, its preset buttons and volume knob.
+- **Alarms of a Boom.** Lyrion rings a Boom's alarms from the server; `ALARM_MODELS` lists the Boom with the devices that ring by themselves. Check.
+
+## Fun
+
+- **Messages on the display** from Home Assistant ("Washing machine done", with the doorbell camera's picture through HA Extras): Lyrion's `display` / `showbriefly` commands, which Home Assistant's Squeezebox integration can send.
+- **Falling asleep to a sound:** rain or surf from Sounds & Effects for 30 minutes, fading out, then off. The device's sleep timer asks the server (`sleep`), which Music Assistant does not answer yet.
+- **Volume limit** per player, for a child's radio.
+- **Kids' menu:** a player that shows only chosen playlists, audiobooks and stations, with no search or settings.
+- **Preset buttons that run Home Assistant scenes** (held button 6: "lights off"), as Lyrion's KidsPlay plugin did.
+- **Music quiz** with Music Assistant's quiz provider: a song plays, the wheel picks one of four answers.
+- **Family photos as screensaver** from a Home Assistant or Immich album, through the device's Image Viewer.
+
+Ideas that need no code, only Home Assistant automations: a sunrise alarm (the integration's "alarm active" sensor dims the light up while birdsong from Sounds & Effects plays), announcements on all players, a spoken low-battery warning from the battery that the Device status applet reports, and all players in one sync group for a party.
