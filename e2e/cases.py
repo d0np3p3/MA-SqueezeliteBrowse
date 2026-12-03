@@ -973,7 +973,7 @@ def _ha_extras_enabled(ctx: Ctx) -> None:
     if entry is None:
         ctx.skip("HA Extras", "not listed: Music Assistant has no Home Assistant plugin set up")
         return
-    ctx.check("the entry sits under Settings", entry.get("node") == "settings")
+    ctx.check("the entry is an app, listed under My Apps", entry.get("isApp") == 1 and entry.get("node") == "home")
     panels = ctx.rpc.call("haextras", "items", 0, 100).get("item_loop", [])
     ctx.check(
         "the five panels are listed",

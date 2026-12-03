@@ -12,9 +12,10 @@ Browsing isn't the only thing it changes. It also fixes a number of existing iss
 - Queue display and track management (add/remove/reorder) sync with the server
 - Power on/off from the device, including resume on power on and powering on at connect
 - Presets in a Presets entry at the end of My Music: six on a Squeezebox Radio or Boom, each on its own button even when one before it is not set, and saved by holding a preset button, as with LMS
-- The Play button on a track plays it now, as with LMS (a tap still adds it to the queue)
-- Alarms: Back on the alarm popup keeps the music playing, and each alarm has a sound (the first preset, the device's own tone, or one of Sounds & Effects)
+- Tapping a track plays it and the tracks after it in its album, playlist or podcast, as with LMS; the player setting When selecting a track can make it play only the track or add it to the queue instead. The Play button always plays
+- Alarms: Back on the alarm popup keeps the music playing, and each alarm has a sound (the first preset, the device's own tone, or one of Sounds & Effects, heard before choosing it with the Play button)
 - Sounds & Effects under My Apps: the nature sounds, musical loops, effects and alarm tones of Lyrion's Sounds plugin, fetched from the Lyrion community's server when first played
+- The player settings of a Squeezebox Radio or Touch show its firmware and, on Logitech's last firmware, recommend the community firmware (see below)
 
 It also includes experimental changes to integrate media and non media related Home Assistant items (scenes, sensors, switches). These also register screensavers on the devices showing camera(s) and dashboard(s). See Experimental Proof Of Concept below.
 
@@ -65,7 +66,7 @@ The **Device status for Music Assistant** applet (`applets/MaDeviceStatus/`; `ap
 
 ## Updating the firmware of a Squeezebox Radio, Touch or Controller
 
-Music Assistant does not offer firmware updates to the devices. To install or update Ralph Irving's community firmware, use Lyrion Music Server for the update, then go back to Music Assistant:
+Music Assistant does not offer firmware updates to the devices; the player settings of a Radio or Touch show the firmware it runs and recommend the community firmware while it runs Logitech's last one (7.x). To install or update Ralph Irving's community firmware, use Lyrion Music Server for the update, then go back to Music Assistant:
 
 1. Stop Music Assistant (both use ports 3483 and 9000) and start Lyrion Music Server 8.5.1 or later.
 2. In Lyrion's web interface (`http://<host>:9000`), Settings > Manage plugins, install **Community Firmware for Touch/Radio/Controller**, restart Lyrion, and tick the firmware in the plugin's settings (stable, or beta for the newest builds).
@@ -81,7 +82,7 @@ Things here go beyond browsing and playing music. They are experiments to see wh
 
 ### HA Extras: Home Assistant on the device
 
-An **HA Extras** entry under Settings (with a Home Assistant icon) shows Home Assistant entities on the device. It uses Music Assistant's own Home Assistant plugin for the connection and login, so there is no connection to configure, and it does not appear when that plugin is not set up.
+An **HA Extras** entry under My Apps (with a Home Assistant icon) shows Home Assistant entities on the device. It uses Music Assistant's own Home Assistant plugin for the connection and login, so there is no connection to configure, and it does not appear when that plugin is not set up.
 
 Only entities that carry the Home Assistant **label** named `HA Extras` are shown or controllable. Create the label in Home Assistant (Settings > Areas, labels & zones > Labels) and add it to the entities you want to make visible or controllable.
 
