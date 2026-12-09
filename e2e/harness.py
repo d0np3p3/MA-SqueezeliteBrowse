@@ -147,7 +147,9 @@ class Rpc:
         self.call("playlist", "clear")
 
     def mixer(self, what: str, value: Any = "?") -> Any:
-        return self.call("mixer", what, value).get("_mixer")
+        # named after the queried word, as on LMS (aioslimproto 3.6.8); older releases said _mixer
+        reply = self.call("mixer", what, value)
+        return reply.get(f"_{what}", reply.get("_mixer"))
 
     def players(self) -> list[dict[str, Any]]:
         return self.call("players", 0, 20, player=False).get("players_loop", [])
