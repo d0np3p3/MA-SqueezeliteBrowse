@@ -2,6 +2,12 @@
 
 Ideas for later. The code that is done is in the pull requests of the server fork; these are not started, or are parked.
 
+## To check on Lyrion
+
+Questions to go through with a device connected to Lyrion, to compare with what the provider does.
+
+- **Browsing a streaming service directly.** The menus list the Music Assistant library only (`library_items()`), and Search All searches the library. On Lyrion a streaming service such as Tidal has its own menu (My Apps or the service's plugin) to search it and browse its catalogue. Check: where does Lyrion put it, what does a favourite artist show there (all of the artist's albums on the service, or only the ones in the library), and does Search also find what is only on the service? With Music Assistant this would go through the provider's own endpoints (artist albums capped at 100 releases, see the usage policy in the server's CLAUDE.md), never by walking the catalogue.
+
 ## Parked
 
 - **Community firmware through Music Assistant.** Offer Ralph Irving's firmware (stable or beta) to Radio, Touch and Controller as Lyrion's Community Firmware plugin does: answer `firmwareupgrade`, fetch `<machine>.version`, the `.bin` and its `.sha`, check the SHA1 and serve it at `/firmware/<file>`. Written and tested, not tried on a device: branch `claude/community-firmware-update` of the server fork. Until then the README describes the update through Lyrion.
