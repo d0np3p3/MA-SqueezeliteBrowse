@@ -15,6 +15,8 @@ Browsing isn't the only thing it changes. It also fixes a number of existing iss
 - Tapping a track plays it and the tracks after it in its album, playlist or podcast, as with LMS; the player setting When selecting a track can make it play only the track or add it to the queue instead. The Play button always plays
 - Alarms: Back on the alarm popup keeps the music playing, and each alarm has a sound (the first preset, the device's own tone, or one of Sounds & Effects, heard before choosing it with the Play button)
 - Sounds & Effects under My Apps: the nature sounds, musical loops, effects and alarm tones of Lyrion's Sounds plugin, fetched from the Lyrion community's server when first played
+- Sleep under Settings, as on Lyrion: 15 to 90 minutes, or fall asleep to rain, surf, a brook or a fire from Sounds & Effects for 30 minutes. The volume fades out over the last 30 seconds, then the player switches off, and its volume is back for the next time
+- Messages on the display: Lyrion's `display` and `show` commands, so a Home Assistant automation (`squeezebox.call_method` with `display` and the two lines and the seconds) can put "Washing machine done" on a Radio
 - The player settings of a Squeezebox Radio or Touch show its firmware and, on Logitech's last firmware, recommend the community firmware (see below)
 
 It also includes experimental changes to integrate media and non media related Home Assistant items (scenes, sensors, switches). These also register screensavers on the devices showing camera(s) and dashboard(s). See Experimental Proof Of Concept below.

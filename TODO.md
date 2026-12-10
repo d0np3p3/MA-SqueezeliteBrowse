@@ -37,9 +37,10 @@ Questions to go through with a device connected to Lyrion, to compare with what 
 
 ## Fun
 
-- **Messages on the display** from Home Assistant ("Washing machine done", with the doorbell camera's picture through HA Extras): Lyrion's `display` / `showbriefly` commands, which Home Assistant's Squeezebox integration can send.
-- **Falling asleep to a sound:** rain or surf from Sounds & Effects for 30 minutes, fading out, then off. The device's sleep timer asks the server (`sleep`), which Music Assistant does not answer yet.
-- **Volume limit** per player, for a child's radio.
+Done: the sleep timer with falling asleep to a sound, and messages on the display (see the README). A volume limit for a child's radio needs no code: Music Assistant's player setting Maximum volume also holds when the knob is turned.
+
+- **The doorbell camera's picture with a message:** the message shows already; the picture through HA Extras would follow it.
+
 - **Kids' menu:** a player that shows only chosen playlists, audiobooks and stations, with no search or settings.
 - **Preset buttons that run Home Assistant scenes** (held button 6: "lights off"), as Lyrion's KidsPlay plugin did.
 - **Music quiz** with Music Assistant's quiz provider: a song plays, the wheel picks one of four answers.
