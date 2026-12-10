@@ -6,7 +6,7 @@ Ideas for later. The code that is done is in the pull requests of the server for
 
 Questions to go through with a device connected to Lyrion, to compare with what the provider does.
 
-- **Browsing a streaming service directly.** The menus list the Music Assistant library only (`library_items()`), and Search All searches the library. On Lyrion a streaming service such as Tidal has its own menu (My Apps or the service's plugin) to search it and browse its catalogue. Check: where does Lyrion put it, what does a favourite artist show there (all of the artist's albums on the service, or only the ones in the library), and does Search also find what is only on the service? With Music Assistant this would go through the provider's own endpoints (artist albums capped at 100 releases, see the usage policy in the server's CLAUDE.md), never by walking the catalogue.
+- **Browsing a streaming service directly.** The menus list the Music Assistant library only (`library_items()`), and Search All searches the library. On Lyrion a streaming service such as Tidal has its own menu (My Apps or the service's plugin) to search it and browse its catalogue. Check: where does Lyrion put it, what does a favourite artist show there (all of the artist's albums on the service, or only the ones in the library), and does Search also find what is only on the service? With Music Assistant this would go through the provider's own endpoints (artist albums capped at 100 releases, see the usage policy in the server's CLAUDE.md), never by walking the catalogue. Lyrion had these app menus first; taking favourites into the own library came later.
 
 ## Home Assistant without the Lyrion integration
 
@@ -25,6 +25,11 @@ Questions to go through with a device connected to Lyrion, to compare with what 
 - **Home Assistant clock screensaver** ([Nornode/lms-ha-screensaver](https://github.com/Nornode/lms-ha-screensaver), MIT): a clock with the weather, up to four Home Assistant sensors, a door or alert banner and the alarm badge, for Radio, Controller, Touch and JiveLite. Its applet asks the server `hascreensaver sensors` every 60 seconds; a Lyrion plugin answers from Home Assistant. The provider can answer that command itself through Music Assistant's Home Assistant plugin (no token) and offer the applet in the Applet Installer, so the screensaver works without Lyrion. Check its applet's licence and whether it can be served as it is.
 - **Display Off** ([LMS-Community/applet-DisplayOff](https://github.com/LMS-Community/applet-DisplayOff), BSD 3-Clause, by Triode): a screensaver that switches the display off and stops drawing it, for "when playing" or "when off", so the radio uses less power and stays cool. Offer it in the Applet Installer (see Applets from the Lyrion repositories below).
 - **Weather** from a Home Assistant weather entity (unless the clock screensaver above covers it): as an app under My Apps (now and the next days, with icons), and as a screensaver with the clock, drawn on the server as a picture (HA Extras already draws pictures with Pillow).
+
+## Big plans
+
+- **Every music service navigable, not only the library.** Tidal, ARD Audiothek, Apple Music and the other providers as menus of their own, as Lyrion's My Apps: their folders, their search, an artist's albums on the service. Music Assistant's own Browse (`mass.music.browse(path)`, the tree its web interface shows under Browse) already gives each provider's folders, paged and cached, through the provider's own endpoints, so the menus are built from that and never walk a catalogue (see the usage policy in the server's CLAUDE.md). Compare with Lyrion first (see To check on Lyrion).
+- **Two Radios as one stereo pair**, left and right. Music Assistant already has the pieces: a sync group of the two and the player setting Output channels (stereo, left, right, mono; an advanced setting of each player). First try that as it is. Then make it one device: a Stereo pair setting that groups the two and sets the channels, either volume knob turns the volume of both, and both show the same Now Playing.
 
 ## Parked
 
