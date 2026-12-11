@@ -11,8 +11,8 @@ Browsing isn't the only thing it changes. It also fixes a number of existing iss
 - Shuffle/repeat button sync with Music Assistant
 - Queue display and track management (add/remove/reorder) sync with the server
 - Power on/off from the device, including resume on power on and powering on at connect
-- Presets in a Presets entry at the end of My Music: six on a Squeezebox Radio or Boom, each on its own button even when one before it is not set, and saved by holding a preset button, as with LMS
-- Tapping a track plays it and the tracks after it in its album, playlist or podcast, as with LMS; the player setting When selecting a track can make it play only the track or add it to the queue instead. The Play button always plays
+- Presets as with LMS: six on a Squeezebox Radio or Boom, each on its own button even when one before it is not set, saved by holding a preset button and shown in the player settings; the menus list none
+- Tapping a song in an album plays the album from it; elsewhere a tap adds the track to the queue, and the player setting When selecting a track can make it play the track and the ones after it in its playlist or podcast (as with LMS) or only the track. Holding a track shows every option, holding a radio station Play Now and Play Next. The Play button always plays, and when a tap starts an idle player the device goes to Now Playing
 - Alarms: Back on the alarm popup keeps the music playing, and each alarm has a sound (the first preset, the device's own tone, or one of Sounds & Effects, heard before choosing it with the Play button)
 - Sounds & Effects under My Apps: the nature sounds, musical loops, effects and alarm tones of Lyrion's Sounds plugin, fetched from the Lyrion community's server when first played
 - Sleep under Settings, as on Lyrion: 15 to 90 minutes, or fall asleep to rain, surf, a brook or a fire from Sounds & Effects for 30 minutes. The volume fades out over the last 30 seconds, then the player switches off, and its volume is back for the next time
