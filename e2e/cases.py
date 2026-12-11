@@ -194,29 +194,32 @@ def radio_idle(ctx: Ctx) -> None:
 
 @case(
     "E2E-05",
-    "Radio: a single tap while a track plays queues the station behind it",
+    "Radio: a single tap while a track plays replaces the queue with the station",
     "Single press > Radio (queue state: playing)",
     ("track", "radio"),
 )
 def radio_while_playing(ctx: Ctx) -> None:
+    # a station never ends, so one queued behind the track would start after everything else: a
+    # tap replaces the queue and plays it, as Music Assistant's own interface does
     track, radio = ctx.media["track"], ctx.media["radio"]
     ctx.rpc.play_control(cmd="add", **track["params"])
     ctx.verify_playing(track["name"], progress=False)
     marker = ctx.begin()
     ctx.rpc.play_control(cmd="add", **radio["params"])
     time.sleep(1.5)
-    rows = ctx.verify_queue(length=2, current=0)
+    ctx.verify_playing(radio["name"], progress=False, current=0)
+    rows = ctx.verify_queue(length=1, current=0)
     ctx.check(
-        "station is last and named",
-        len(rows) == 2 and radio["name"].lower() in rows[1]["text"].lower(),
-        rows[1]["text"].splitlines()[0] if len(rows) > 1 else "(missing)",
+        "the station replaced the track",
+        len(rows) == 1 and radio["name"].lower() in rows[0]["text"].lower(),
+        rows[0]["text"].splitlines()[0] if rows else "(missing)",
     )
     ctx.verify_clean(marker, expect_popup=True)
 
 
 @case(
     "E2E-06",
-    "Radio: three taps in a row start the first and queue the rest",
+    "Radio: three taps in a row leave the last station playing",
     "Single press > Radio x3",
     ("radio", "radio2", "radio3"),
 )
@@ -225,8 +228,8 @@ def radio_three(ctx: Ctx) -> None:
     for key in ("radio", "radio2", "radio3"):
         ctx.rpc.play_control(cmd="add", **ctx.media[key]["params"])
         time.sleep(1.0)
-    ctx.verify_playing(ctx.media["radio"]["name"], progress=False)
-    ctx.verify_queue(length=3, current=0)
+    ctx.verify_playing(ctx.media["radio3"]["name"], progress=False, current=0)
+    ctx.verify_queue(length=1, current=0)
     ctx.verify_clean(marker, expect_popup=True)
 
 
