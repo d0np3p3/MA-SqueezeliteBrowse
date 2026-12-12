@@ -47,6 +47,10 @@ Questions to go through with a device connected to Lyrion, to compare with what 
 ## Device
 
 - **Applets from the Lyrion repositories in the Applet Installer.** The provider answers `jiveapplets` with its own applets only. Lyrion's repositories also list applets for the devices (Custom Clock, Dark Flat Skin, Line-In Button, Settings Remover and more); the provider could offer them too, with extra repositories in its settings. Some need a helper plugin on the server for more than their basics.
+  - Source: `extensions.xml` of `LMS-Community/lms-plugin-repository` lists 23 applets (and 239 Perl plugins, which only run inside Lyrion). Filter them as Lyrion does: `target` must name the device's machine (`baby` Radio, `fab4` Touch, `jive` Controller; a Boom or Classic has no SqueezePlay and gets none) and its firmware must lie between `minTarget` and `maxTarget`.
+  - Pass on only the url and sha of the author's zip: the device downloads it from there, so the provider hosts nothing of theirs. Fetch the index rarely and cache it.
+  - Offer only applets checked to work without their Lyrion plugin (a list kept in the provider), and leave out the ones whose download is gone.
+  - Ask Lyrion first (LMS-Community, forum): the repository has no license file and each applet belongs to its author.
 - **Customize device** (Lyrion's JiveExtras plugin): wallpapers and sound effects the device asks the server for (`jivewallpapers`, `jivesounds`), which Music Assistant does not answer yet.
 - **PowerSave**: switch a player off after a time without playing.
 
