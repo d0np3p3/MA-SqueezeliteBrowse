@@ -51,6 +51,7 @@ Questions to go through with a device connected to Lyrion, to compare with what 
   - Pass on only the url and sha of the author's zip: the device downloads it from there, so the provider hosts nothing of theirs. Fetch the index rarely and cache it.
   - Offer only applets checked to work without their Lyrion plugin (a list kept in the provider), and leave out the ones whose download is gone.
   - Ask Lyrion first (LMS-Community, forum): the repository has no license file and each applet belongs to its author.
+  - Built for personal use only, not for a PR: branch `claude/gracious-carson-li0km4` of the server fork (`lyrionapplets.py`) reads the index once a day, filters it as above, leaves out InformationScreen and LicenseManager and passes on url and sha only. Not tried on a device yet. A PR waits until a Music Assistant maintainer has asked Lyrion.
 - **Customize device** (Lyrion's JiveExtras plugin): wallpapers and sound effects the device asks the server for (`jivewallpapers`, `jivesounds`), which Music Assistant does not answer yet.
 - **PowerSave**: switch a player off after a time without playing.
 
