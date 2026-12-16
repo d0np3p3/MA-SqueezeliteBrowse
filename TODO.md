@@ -36,7 +36,7 @@ Questions to go through with a device connected to Lyrion, to compare with what 
 
 ## Parked
 
-- **Community firmware through Music Assistant.** Offer Ralph Irving's firmware (stable or beta) to Radio, Touch and Controller as Lyrion's Community Firmware plugin does: answer `firmwareupgrade`, fetch `<machine>.version`, the `.bin` and its `.sha`, check the SHA1 and serve it at `/firmware/<file>`. Written and tested, not tried on a device: branch `claude/community-firmware-update` of the server fork. Until then the README describes the update through Lyrion.
+- **Community firmware through Music Assistant.** Offer Ralph Irving's firmware (stable or beta) to Radio, Touch and Controller as Lyrion's Community Firmware plugin does: answer `firmwareupgrade`, fetch `<machine>.version`, the `.bin` and its `.sha`, check the SHA1 and serve it at `/firmware/<file>`. Dropped for now: the player settings of a Radio or Touch point to the community firmware and the README describes the update through Lyrion. The code that was written for it (branch `claude/community-firmware-update` of the server fork, never tried on a device) is deleted.
 
 ## Squeezebox Boom and Classic
 
