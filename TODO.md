@@ -86,11 +86,10 @@ Stays with Music Assistant: playing, the queue, volume, grouping and the media p
 
 ## Fun
 
-Done: the sleep timer with falling asleep to a sound, and messages on the display (see the README). A volume limit for a child's radio needs no code: Music Assistant's player setting Maximum volume also holds when the knob is turned.
+Done: the sleep timer with falling asleep to a sound, messages on the display, and kids mode (see the README). A volume limit for a child's radio needs no code: Music Assistant's player setting Maximum volume also holds when the knob is turned.
 
 - **The doorbell camera's picture with a message:** the message shows already; the picture through HA Extras would follow it.
 
-- **Kids' menu:** a player that shows only chosen playlists, audiobooks and stations, with no search or settings.
 - **Preset buttons that run Home Assistant scenes** (held button 6: "lights off"), as Lyrion's KidsPlay plugin did.
 - **Music quiz** with Music Assistant's quiz provider: a song plays, the wheel picks one of four answers.
 - **Family photos as screensaver** from a Home Assistant or Immich album, through the device's Image Viewer.
