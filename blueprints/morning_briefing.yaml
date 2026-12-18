@@ -1,0 +1,231 @@
+blueprint:
+  name: Morning briefing after the alarm
+  description: >-
+    When an alarm is turned off, a speaker says good morning, the time, the weather and the day's appointments.
+
+
+    It works with a Squeezebox (through Home Assistant's Squeezebox integration: its "Alarm active" and "Alarm snoozed"
+    sensors, with Lyrion or with Music Assistant's Squeezelite provider) and with a TECHO5 device (its event
+    `esphome.techo5_alarm`; allow the device to perform Home Assistant actions in its ESPHome settings). A snoozed alarm
+    gives no briefing. Make one automation for each room.
+  domain: automation
+  source_url: https://github.com/d0np3p3/MA-SqueezeliteBrowse/blob/claude/gracious-carson-li0km4/blueprints/morning_briefing.yaml
+  input:
+    alarm:
+      name: Alarm
+      description: Fill in the Squeezebox sensors, the TECHO5 device name, or both.
+      input:
+        squeezebox_alarm_active:
+          name: Squeezebox "Alarm active"
+          description: The "Alarm active" sensor of the Squeezebox in this room.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: binary_sensor
+                  integration: squeezebox
+        squeezebox_alarm_snoozed:
+          name: Squeezebox "Alarm snoozed"
+          description: The "Alarm snoozed" sensor of the same Squeezebox, so a snooze gives no briefing.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: binary_sensor
+                  integration: squeezebox
+        techo5_device:
+          name: TECHO5 device name
+          description: The name of the TECHO5 device in this room, as its alarm events report it. Empty for none.
+          default: ""
+          selector:
+            text:
+    briefing:
+      name: Briefing
+      input:
+        speaker:
+          name: Speaker
+          description: The player that speaks, for example the Music Assistant player of the device.
+          selector:
+            entity:
+              filter:
+                - domain: media_player
+        tts_engine:
+          name: Text to speech
+          description: The text to speech engine; choose one that speaks the language below.
+          selector:
+            entity:
+              filter:
+                - domain: tts
+        language:
+          name: Language
+          default: en
+          selector:
+            select:
+              options:
+                - label: English
+                  value: en
+                - label: Deutsch
+                  value: de
+        weather_entity:
+          name: Weather
+          selector:
+            entity:
+              filter:
+                - domain: weather
+        calendars:
+          name: Calendars
+          description: The calendars whose appointments of the day are read out.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: calendar
+        max_appointments:
+          name: Appointments read out
+          default: 5
+          selector:
+            number:
+              min: 1
+              max: 10
+
+mode: single
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input squeezebox_alarm_active
+    from: "on"
+    to: "off"
+    id: squeezebox
+  - trigger: event
+    event_type: esphome.techo5_alarm
+    event_data:
+      event: stopped
+    id: techo5
+
+variables:
+  techo5_device: !input techo5_device
+  snoozed: !input squeezebox_alarm_snoozed
+  speaker: !input speaker
+  tts_engine: !input tts_engine
+  language: !input language
+  weather_entity: !input weather_entity
+  calendars: !input calendars
+  max_appointments: !input max_appointments
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.id == 'squeezebox'
+         or (techo5_device | trim != ''
+             and (trigger.event.data.device | default('') | trim | lower) == (techo5_device | trim | lower)) }}
+
+actions:
+  # a snooze turns "Alarm active" off too; wait for the next poll of the sensors before deciding
+  - delay:
+      seconds: 6
+  - condition: template
+    value_template: "{{ snoozed | select('is_state', 'on') | list | count == 0 }}"
+  - action: weather.get_forecasts
+    target:
+      entity_id: "{{ weather_entity }}"
+    data:
+      type: daily
+    response_variable: forecast
+    continue_on_error: true
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ calendars | count > 0 }}"
+        sequence:
+          - action: calendar.get_events
+            target:
+              entity_id: "{{ calendars }}"
+            data:
+              start_date_time: "{{ now().isoformat() }}"
+              end_date_time: "{{ today_at('23:59:59').isoformat() }}"
+            response_variable: agenda
+            continue_on_error: true
+          - &speak
+            action: tts.speak
+            target:
+              entity_id: "{{ tts_engine }}"
+            data:
+              media_player_entity_id: "{{ speaker }}"
+              cache: false
+              message: >-
+                {%- set de = language == 'de' -%}
+                {%- set names = {
+                  'clear-night': ('klar', 'clear'),
+                  'cloudy': ('bewölkt', 'cloudy'),
+                  'exceptional': ('außergewöhnlich', 'exceptional'),
+                  'fog': ('neblig', 'foggy'),
+                  'hail': ('Hagel', 'hail'),
+                  'lightning': ('Gewitter', 'thunderstorms'),
+                  'lightning-rainy': ('Gewitter und Regen', 'thunderstorms and rain'),
+                  'partlycloudy': ('teilweise bewölkt', 'partly cloudy'),
+                  'pouring': ('starker Regen', 'heavy rain'),
+                  'rainy': ('Regen', 'rain'),
+                  'snowy': ('Schnee', 'snow'),
+                  'snowy-rainy': ('Schneeregen', 'sleet'),
+                  'sunny': ('sonnig', 'sunny'),
+                  'windy': ('windig', 'windy'),
+                  'windy-variant': ('windig und bewölkt', 'windy and cloudy'),
+                } -%}
+                {%- set clock = now().strftime('%H:%M') -%}
+                {%- set ns = namespace(text=('Guten Morgen. Es ist ' ~ clock ~ ' Uhr.') if de
+                                            else ('Good morning. It is ' ~ clock ~ '.'), events=[]) -%}
+                {%- set temperature = state_attr(weather_entity, 'temperature') -%}
+                {%- set condition = states(weather_entity) -%}
+                {%- if temperature is number -%}
+                  {%- set ns.text = ns.text ~ (' Draußen sind es ' if de else ' It is ')
+                                    ~ (temperature | round(0) | int)
+                                    ~ (' Grad' if de else ' degrees outside') -%}
+                  {%- if condition in names -%}
+                    {%- set ns.text = ns.text ~ ', ' ~ names[condition][0 if de else 1] -%}
+                  {%- endif -%}
+                  {%- set ns.text = ns.text ~ '.' -%}
+                {%- endif -%}
+                {%- set days = (forecast[weather_entity].forecast
+                                if forecast is defined and forecast is mapping and weather_entity in forecast
+                                else []) -%}
+                {%- if days | count > 0 and days[0].temperature is number -%}
+                  {%- set high = days[0].temperature | round(0) | int -%}
+                  {%- if days[0].templow is number -%}
+                    {%- set ns.text = ns.text ~ (' Heute ' if de else ' Today ')
+                                      ~ (days[0].templow | round(0) | int)
+                                      ~ (' bis ' if de else ' to ') ~ high
+                                      ~ (' Grad.' if de else ' degrees.') -%}
+                  {%- else -%}
+                    {%- set ns.text = ns.text ~ (' Heute bis ' if de else ' Today up to ') ~ high
+                                      ~ (' Grad.' if de else ' degrees.') -%}
+                  {%- endif -%}
+                {%- endif -%}
+                {%- if agenda is defined and agenda is mapping -%}
+                  {%- for calendar in agenda.values() -%}
+                    {%- set ns.events = ns.events + (calendar.events | default([])) -%}
+                  {%- endfor -%}
+                  {%- set events = ns.events | sort(attribute='start') -%}
+                  {%- if events | count == 0 -%}
+                    {%- set ns.text = ns.text ~ (' Heute stehen keine Termine an.' if de
+                                                 else ' There are no appointments today.') -%}
+                  {%- else -%}
+                    {%- set ns.items = [] -%}
+                    {%- for event in events[:max_appointments | int] -%}
+                      {%- if 'T' in event.start -%}
+                        {%- set at = (as_datetime(event.start) | as_local).strftime('%H:%M') -%}
+                        {%- set ns.items = ns.items + [(('um ' ~ at ~ ' Uhr ') if de else ('at ' ~ at ~ ' '))
+                                                       ~ event.summary] -%}
+                      {%- else -%}
+                        {%- set ns.items = ns.items + [event.summary] -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                    {%- set ns.text = ns.text ~ (' Termine: ' if de else ' Appointments: ') ~ ns.items | join(', ') ~ '.' -%}
+                  {%- endif -%}
+                {%- endif -%}
+                {{ ns.text }}
+    default:
+      - *speak
