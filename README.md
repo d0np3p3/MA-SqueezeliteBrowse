@@ -1,4 +1,6 @@
-# MA-SqueezeliteBrowse
+# MA-SqueezeliteBrowse: full feature fork
+
+This is d0np3p3's fork of [lawrence-jeff/MA-SqueezeliteBrowse](https://github.com/lawrence-jeff/MA-SqueezeliteBrowse). The project, the library browsing and most of what this README describes are **Jeff's work**: his server branch [lawrence-jeff/server@dev-squeezelite-browse](https://github.com/lawrence-jeff/server/tree/dev-squeezelite-browse) is the maintained version, and changes that fit go back to him as pull requests. This fork carries everything of his plus the extras listed under [Extras in this fork](#extras-in-this-fork): some wait for a pull request upstream, some are only for my own devices. If you want the stable base, use Jeff's branch; if you want everything, use this one.
 
 > **Testing it is now done with Music Assistant's Developer App** (see [Try it](#try-it-with-the-music-assistant-developer-app)): no scripts, no copying files into a container. `reinject.sh` and `reinject-dev.sh` stay in this repo for development (see [Development](#development-the-reinject-scripts)).
 
@@ -15,13 +17,27 @@ Browsing isn't the only thing it changes. It also fixes a number of existing iss
 - Tapping a song in an album plays the album from it; elsewhere a tap adds the track to the queue, and the player setting When selecting a track can make it play the track and the ones after it in its playlist or podcast (as with LMS) or only the track. Holding a track shows every option, holding a radio station Play Now and Play Next. The Play button always plays, and when a tap starts an idle player the device goes to Now Playing
 - Alarms: Back on the alarm popup keeps the music playing, and each alarm has a sound (the first preset, the device's own tone, or one of Sounds & Effects, heard before choosing it with the Play button)
 - Sounds & Effects under My Apps: the nature sounds, musical loops, effects and alarm tones of Lyrion's Sounds plugin, fetched from the Lyrion community's server when first played
-- Sleep under Settings, as on Lyrion: 15 to 90 minutes, or fall asleep to rain, surf, a brook or a fire from Sounds & Effects for 30 minutes. The volume fades out over the last 30 seconds, then the player switches off, and its volume is back for the next time
-- Messages on the display: Lyrion's `display` and `show` commands, so a Home Assistant automation (`squeezebox.call_method` with `display` and the two lines and the seconds) can put "Washing machine done" on a Radio
 - The player settings of a Squeezebox Radio or Touch show its firmware and, on Logitech's last firmware, recommend the community firmware (see below)
 
 It also includes experimental changes to integrate media and non media related Home Assistant items (scenes, sensors, switches). These also register screensavers on the devices showing camera(s) and dashboard(s). See Experimental Proof Of Concept below.
 
 [Menu walkthrough](docs/MA-SqueezeliteBrowse-menu-walkthrough-all.pdf) (PDF, 70 pages): screenshots of the same menus on two devices, from the main menu through Now Playing and the queue, My Music, Settings and HA Extras, plus the menus a long press opens (an artist, album, track, radio station and queue item). The first 35 pages are a piCorePlayer (JiveLite, 1920x1080), the next 35 a Squeezebox Radio (SqueezePlay, 320x240); both were captured on 2026-10-14 from the same list of steps. Each device's pages are also on their own: [piCorePlayer](docs/MA-SqueezeliteBrowse-menu-walkthrough.pdf), [Squeezebox Radio](docs/MA-SqueezeliteBrowse-menu-walkthrough-UE2.pdf).
+
+## Extras in this fork
+
+These are in [d0np3p3/server@claude/gracious-carson-li0km4](https://github.com/d0np3p3/server/tree/claude/gracious-carson-li0km4) on top of Jeff's branch:
+
+- **Sleep** under Settings, as on Lyrion: 15 to 90 minutes, or fall asleep to rain, surf, a brook or a fire from Sounds & Effects for 30 minutes. The volume fades out over the last 30 seconds, then the player switches off, and its volume is back for the next time
+- **Messages on the display**: Lyrion's `display` and `show` commands, so a Home Assistant automation (`squeezebox.call_method` with `display` and the two lines and the seconds) can put "Washing machine done" on a Radio
+- **Switching servers from the device**: choosing another server (Lyrion, for example) on a Radio, Touch or JiveLite device sends it there, as on LMS
+- **The device's own language**: the menus, sounds and HA Extras rows are answered in the language set on the device. The German texts are in the fork for testing only; Music Assistant's translations come from Lokalise
+- **Alarms kept by aioslimproto**: the next alarm is handed to aioslimproto's player alarm, so it survives a reconnect of the device (needs [music-assistant/aioslimproto#626](https://github.com/music-assistant/aioslimproto/pull/626))
+- **Lyrion's applets** in the Applet Installer: the applets of Lyrion's extension index that fit the device and its firmware (for example DaylightClock, CustomClock, TextClock, AlbumFlow), next to the provider's own
+- **Other Rooms** under My Apps (speaker icon): every other player with what it plays. Choosing one offers *Bring the music here*, *Send the music there*, *Listen along* (grouping) or *Stop listening along*, *Pause / Play*, and *Louder* / *Quieter* with the volume at the right
+- **Morning briefing**: when an alarm is turned off, the player says good morning, the time, the weather and the day's appointments, spoken with Music Assistant's text to speech. Tick *Morning briefing after the alarm* in the player's settings. It reads the first weather entity and every calendar that carry the `HA Extras` label (see HA Extras below). It also works with a [TECHO5](https://github.com/HuskerMinion/techo5) Echo: tick *Morning briefing on TECHO5 devices* in the Squeezelite provider settings, give the Music Assistant player the same name as the TECHO5 device, and allow that device to perform Home Assistant actions; the briefing follows when its alarm is stopped
+- **Home Assistant Clock screensaver**: Nornode's [lms-ha-screensaver](https://github.com/Nornode/lms-ha-screensaver) applet (MIT license), offered in the Applet Installer and answered by the provider through Music Assistant's Home Assistant plugin, so it needs no token and no Lyrion plugin. It shows a large clock, the weather symbol (of the labeled weather entity, or Home Assistant's first one), up to four `sensor` entities with the `HA Extras` label, a banner when a labeled door, window or garage door is open, and the next alarm. Install *Home Assistant Clock* from Settings > Advanced > Applet Installer, then choose it under Settings > Screensavers
+
+What is planned next is in [TODO.md](TODO.md).
 
 ## Try it with the Music Assistant Developer App
 
@@ -32,8 +48,10 @@ Music Assistant has a Developer App that builds the server from any branch or fo
 3. Open the Dev app's **Configuration** and set **Server repository** to the text below (nothing else; leave **Frontend repository** empty), then Save:
 
    ```
-   lawrence-jeff/server@dev-squeezelite-browse
+   d0np3p3/server@claude/gracious-carson-li0km4
    ```
+
+   For Jeff's version without the extras, use `lawrence-jeff/server@dev-squeezelite-browse` instead.
 
    ![The Dev app options](docs/dev-app-options.png)
 
@@ -47,9 +65,10 @@ The Dev app is a developer tool and is not supported for everyday use (see its o
 
 ## Where the actual code lives
 
-The patched source itself isn't in this repo - it lives in a fork of the server, on a `dev-squeezelite-browse` branch based on upstream `dev`. It uses the released `aioslimproto` from PyPI (3.6.7 or later); the earlier `aioslimproto` fork is no longer needed, as its changes are upstream or handled in the provider:
+The patched source itself isn't in this repo - it lives in forks of the server, based on upstream `dev`:
 
-- [lawrence-jeff/server](https://github.com/lawrence-jeff/server/tree/dev-squeezelite-browse) - `music_assistant/providers/squeezelite/` (`provider.py`, `browselibrary.py`, `player.py`, `strings.json`, `haextras.py` for the experimental HA Extras, and the `static/` menu icons), with its unit tests in `tests/providers/squeezelite/` and the setting text in `music_assistant/translations/en.json`. The branch is built on Music Assistant's `dev`, which is ahead of the latest release.
+- [d0np3p3/server](https://github.com/d0np3p3/server/tree/claude/gracious-carson-li0km4) - this fork's full feature branch `claude/gracious-carson-li0km4`: Jeff's branch plus the extras above. Its provider manifest installs `aioslimproto` from the branch `ma-squeezelite-browse-test` of [d0np3p3/aioslimproto](https://github.com/d0np3p3/aioslimproto/tree/ma-squeezelite-browse-test), which adds the changes still open upstream (the device language, the player alarm of #626). Once they are in an `aioslimproto` release, the manifest goes back to the release.
+- [lawrence-jeff/server](https://github.com/lawrence-jeff/server/tree/dev-squeezelite-browse) - `music_assistant/providers/squeezelite/` (`provider.py`, `browselibrary.py`, `player.py`, `strings.json`, `haextras.py` for the experimental HA Extras, and the `static/` menu icons), with its unit tests in `tests/providers/squeezelite/` and the setting text in `music_assistant/translations/en.json`. It uses the released `aioslimproto` from PyPI (3.6.7 or later). This is the base this fork builds on.
 
 The Developer App installs the fork for you, with the `aioslimproto` release it requires, so there is nothing to clone or set up by hand. This repo holds this README, the end-to-end tests (`e2e/`), the menu walkthrough screenshots and the development scripts described below.
 
@@ -174,4 +193,4 @@ sudo sh -c 'cd /root && ./reinject-dev.sh'
 
 ## Reporting issues
 
-Please open issues in **this repo**, not the forked `aioslimproto`/`server` repos - even if the bug turns out to live in one of them. That lets them stay triaged in one place; the right fork gets fixed from there.
+A problem that also happens with Jeff's branch belongs in [lawrence-jeff/MA-SqueezeliteBrowse](https://github.com/lawrence-jeff/MA-SqueezeliteBrowse/issues). A problem with one of the [extras of this fork](#extras-in-this-fork) belongs here, not with Jeff: please open an issue in this repo, not in the forked `aioslimproto`/`server` repos, even if the bug turns out to live in one of them.
