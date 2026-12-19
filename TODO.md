@@ -74,8 +74,14 @@ Stays with Music Assistant: playing, the queue, volume, grouping and the media p
 
 - **Display on by default.** The server draws the whole display of a Boom (and a Squeezebox 2/3, Classic, Transporter). The player setting Display is off by default, so Music Assistant sends nothing and a Boom stays on "Connecting to…". Turn it on by default for the players that report a display.
 - **Menus.** Lyrion draws these players' menus on the server (`Slim::Buttons`); Music Assistant has none, so a Boom is played from the Music Assistant app, Home Assistant, its preset buttons and volume knob.
-- **Alarms of a Boom.** Lyrion rings a Boom's alarms from the server; `ALARM_MODELS` lists the Boom with the devices that ring by themselves. Check.
-- **Automatic brightness of a Boom.** Lyrion's default for a Boom (on, off and idle) is level 6: the display follows the Boom's light sensor (`Slim/Display/Boom.pm`, `brightnessMap`, with the player settings Minimal brightness and Sensitivity). aioslimproto always sends a fixed level. The highest fixed level, 5, is fixed in aioslimproto (issue #645, branch `boom-brightness` of the aioslimproto fork, waiting for a pull request).
+- **Brightness of a Boom.** Done in aioslimproto: fixed levels up to 5 (issue #645, branch `boom-brightness`) and, as with Lyrion, automatic brightness from the light sensor when on and off (branch `boom-auto-brightness`). Open: Minimal brightness and Sensitivity as player settings in Music Assistant.
+- **What Lyrion sends a Boom on connect** (`Slim/Player/Boom.pm`, `reconnect`), and aioslimproto does not:
+  - the clock (`rtcs`): time and 12/24 h format of the clock the Boom shows on its own;
+  - the button lights (`bled`): all on when on, only the power button when off;
+  - its bass curve (`bdac`, `DACWOOFERBQ`): Lyrion replaces the firmware's table;
+  - bass, treble (`sendTone`, -23 to 23) and Stereo XL (0 to 3) as I2C frames, and the Line In level.
+- **Alarms of a Boom.** A Boom does not ring by itself: Lyrion rings it from the server and only writes the next alarm of the coming 24 hours, with its volume, into the Boom's clock (`rtcs`, `setRTCAlarm`) as a fallback. `ALARM_MODELS` treats the Boom like a Radio, so its alarms probably never ring. Ring them from the server, and write the next one into the clock.
+- **Line In and headphones** (`LIOS` from the Boom, `audp` and `audo` to it): Lyrion switches to Line In when something is plugged in and asks headphones or subwoofer for the jack. aioslimproto ignores LIOS.
 
 ## Fun
 
