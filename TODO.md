@@ -39,7 +39,6 @@ Stays with Music Assistant: playing, the queue, volume, grouping and the media p
 
 ## Big plans
 
-- **Recommended, as on Music Assistant's home page.** An app "Recommended" with the rows Music Assistant's start page shows (new albums, mixes, playlists from the providers), from the same Browse (`recommendations://`). Built like Music Services (done, see the README): the same menus and the same tap and hold. Lyrion shows these inside each service's app (TIDAL: Featured, My Mix, ...); the provider apps would too.
 - **The "Browse as" hint in Favorites says what to do.** Today an anonymous player gets one row: set "Browse as" in the player's settings. Clearer would be a row that names the setting's place in Music Assistant (Settings, Players, the player, Browse as) or opens a short help screen.
 - **Two Radios as one stereo pair**, left and right. Music Assistant already has the pieces: a sync group of the two and the player setting Output channels (stereo, left, right, mono; an advanced setting of each player). First try that as it is. Then make it one device: a Stereo pair setting that groups the two and sets the channels, either volume knob turns the volume of both, and both show the same Now Playing.
 
