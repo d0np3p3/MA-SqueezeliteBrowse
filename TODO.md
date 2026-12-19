@@ -75,6 +75,7 @@ Stays with Music Assistant: playing, the queue, volume, grouping and the media p
 - **Display on by default.** The server draws the whole display of a Boom (and a Squeezebox 2/3, Classic, Transporter). The player setting Display is off by default, so Music Assistant sends nothing and a Boom stays on "Connecting to…". Turn it on by default for the players that report a display.
 - **Menus.** Lyrion draws these players' menus on the server (`Slim::Buttons`); Music Assistant has none, so a Boom is played from the Music Assistant app, Home Assistant, its preset buttons and volume knob.
 - **Alarms of a Boom.** Lyrion rings a Boom's alarms from the server; `ALARM_MODELS` lists the Boom with the devices that ring by themselves. Check.
+- **Automatic brightness of a Boom.** Lyrion's default for a Boom (on, off and idle) is level 6: the display follows the Boom's light sensor (`Slim/Display/Boom.pm`, `brightnessMap`, with the player settings Minimal brightness and Sensitivity). aioslimproto always sends a fixed level. The highest fixed level, 5, is fixed in aioslimproto (issue #645, branch `boom-brightness` of the aioslimproto fork, waiting for a pull request).
 
 ## Fun
 
