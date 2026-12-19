@@ -2,12 +2,6 @@
 
 Ideas for later. The code that is done is in the pull requests of the server fork; these are not started, or are parked.
 
-## To check on Lyrion
-
-Questions to go through with a device connected to Lyrion, to compare with what the provider does.
-
-- **Browsing a streaming service directly.** The menus list the Music Assistant library only (`library_items()`), and Search All searches the library. On Lyrion a streaming service such as Tidal has its own menu (My Apps or the service's plugin) to search it and browse its catalogue. Check: where does Lyrion put it, what does a favourite artist show there (all of the artist's albums on the service, or only the ones in the library), and does Search also find what is only on the service? With Music Assistant this would go through the provider's own endpoints (artist albums capped at 100 releases, see the usage policy in the server's CLAUDE.md), never by walking the catalogue. Lyrion had these app menus first; taking favourites into the own library came later.
-
 ## Home Assistant without the Lyrion integration
 
 - **HA Extras the other way round.** HA Extras uses Music Assistant's Home Assistant plugin and its login, so it needs no token of its own (luna-clockd needs the ESPHome key and a Home Assistant token for its values). The same connection can also send to Home Assistant: events (`fire_event`, an alarm going off, snoozed, stopped) and actions (`call_service`), with no ESPHome emulation. Quicker than the ESPHome device, but automations then listen for events instead of reading entities. Through the ESPHome device instead, Home Assistant would send the states a device subscribes to (the weather, for example) and run the actions it asks for ("Allow the device to perform Home Assistant actions"), with no login at all; camera pictures would still come through the plugin's login.
@@ -45,8 +39,7 @@ Stays with Music Assistant: playing, the queue, volume, grouping and the media p
 
 ## Big plans
 
-- **Every music service navigable, not only the library.** Tidal, ARD Audiothek, Apple Music and the other providers as menus of their own, as Lyrion's My Apps: their folders, their search, an artist's albums on the service. Music Assistant's own Browse (`mass.music.browse(path)`, the tree its web interface shows under Browse) already gives each provider's folders, paged and cached, through the provider's own endpoints, so the menus are built from that and never walk a catalogue (see the usage policy in the server's CLAUDE.md). Compare with Lyrion first (see To check on Lyrion).
-- **Recommended, as on Music Assistant's home page.** An app "Recommended" with the rows Music Assistant's start page shows (new albums, mixes, playlists from the providers), from the same Browse (`recommendations://`). Comes with the plan above: the same menus and the same tap and hold. Lyrion shows these inside each service's app (TIDAL: Featured, My Mix, ...); the provider apps would too.
+- **Recommended, as on Music Assistant's home page.** An app "Recommended" with the rows Music Assistant's start page shows (new albums, mixes, playlists from the providers), from the same Browse (`recommendations://`). Built like Music Services (done, see the README): the same menus and the same tap and hold. Lyrion shows these inside each service's app (TIDAL: Featured, My Mix, ...); the provider apps would too.
 - **The "Browse as" hint in Favorites says what to do.** Today an anonymous player gets one row: set "Browse as" in the player's settings. Clearer would be a row that names the setting's place in Music Assistant (Settings, Players, the player, Browse as) or opens a short help screen.
 - **Two Radios as one stereo pair**, left and right. Music Assistant already has the pieces: a sync group of the two and the player setting Output channels (stereo, left, right, mono; an advanced setting of each player). First try that as it is. Then make it one device: a Stereo pair setting that groups the two and sets the channels, either volume knob turns the volume of both, and both show the same Now Playing.
 
